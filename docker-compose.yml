@@ -1,0 +1,24 @@
+services:
+  mcp_server:
+    build: ./mcp_server
+    ports:
+      - "8765:8765"
+    environment:
+      DATABASE_PATH: /data/games.db
+      RAWG_API_KEY: ${RAWG_API_KEY:-}
+      LIBRETRANSLATE_URL: ${LIBRETRANSLATE_URL:-https://libretranslate.com}
+      LIBRETRANSLATE_API_KEY: ${LIBRETRANSLATE_API_KEY:-}
+    volumes:
+      - mcp_data:/data
+
+  telegram_bot:
+    build: ./telegram_bot
+    depends_on:
+      - mcp_server
+    env_file:
+      - .env
+    environment:
+      MCP_SERVER_URL: http://mcp_server:8765
+
+volumes:
+  mcp_data: {}
